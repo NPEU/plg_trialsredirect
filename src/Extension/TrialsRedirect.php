@@ -105,6 +105,10 @@ class TrialsRedirect extends CMSPlugin implements SubscriberInterface
         $user = Factory::getUser();
         $path = $uri->getPath();
 
+        if (empty(trim($path))) {
+            return;
+        }
+
         #echo '<pre>'; var_dump($path); echo '</pre>'; exit;
         #echo '<pre>'; var_dump($uri->path); echo '</pre>'; exit;
         // We need to select of list of trials that have expired and either need redireecting to its
@@ -113,6 +117,7 @@ class TrialsRedirect extends CMSPlugin implements SubscriberInterface
         $query = $db->getQuery(true);
         $query->select($db->quoteName(['alias', 'web_landing_include']))
            ->from($db->quoteName('#__trials'))
+           ->where($db->quoteName('alias') . ' != ""')
            ->where($db->quoteName('status') . ' = "archive"');
 
         $db->setQuery($query);
